@@ -31,6 +31,11 @@ kotlin {
     }
 }
 
+configurations.matching { it.name.contains("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "androidx.sqlite", module = "sqlite-bundled-android")
+    exclude(group = "androidx.sqlite", module = "sqlite-android")
+}
+
 dependencies {
     api(project(":core-model"))
     api(project(":core-markdown"))
@@ -49,4 +54,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.androidx.sqlite.jvm)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
 }

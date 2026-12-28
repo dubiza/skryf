@@ -36,8 +36,8 @@ class LocalVaultDatabaseAndSyncTest {
 
     @After
     fun tearDown() {
-        db.close()
-        tempDir.deleteRecursively()
+        if (::db.isInitialized) db.close()
+        if (::tempDir.isInitialized) tempDir.deleteRecursively()
     }
 
     @Test

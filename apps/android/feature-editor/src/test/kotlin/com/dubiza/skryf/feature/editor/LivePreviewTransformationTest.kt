@@ -40,8 +40,9 @@ class LivePreviewTransformationTest {
     @Test
     fun collapsesInactiveLineSyntaxAndRevealsActiveCursorLine() {
         val doc = "# Heading One\nParagraph with **bold**, *italic*, `code`, ==hi==, ~~old~~, [[Projects/Alpha|Alpha]] and #tag/sub.\n- [ ] Open task\n- [x] Done task\n> Quote line\n"
-        // Cursor at very end of document (on Quote line) -> Heading, Paragraph, and Tasks collapse syntax
-        val transformed = buildLivePreviewTransformedText(doc, doc.length, doc.length, false, palette)
+        // Cursor directly on the Quote line -> Heading, Paragraph, and Tasks collapse syntax while Quote stays raw
+        val quoteCursor = doc.indexOf("Quote")
+        val transformed = buildLivePreviewTransformedText(doc, quoteCursor, quoteCursor, false, palette)
         val rendered = transformed.text.text
 
         assertFalse("Heading hashes should be hidden on inactive line", rendered.startsWith("# "))
@@ -53,7 +54,12 @@ class LivePreviewTransformationTest {
         assertTrue("Done task checkbox glyph should render", "☑ " in rendered)
         assertTrue("Active cursor line should reveal raw quote syntax", "> Quote line" in rendered)
 
+        // Cursor on trailing empty line after '\n' -> Quote line is now inactive and renders bar glyph
+        val endTransformed = buildLivePreviewTransformedText(doc, doc.length, doc.length, false, palette)
+        assertTrue("Inactive quote line should render bar glyph", "▎ Quote line" in endTransformed.text.text)
+
         assertOffsetMappingInvariants(doc, doc.length, doc.length, false)
+        assertOffsetMappingInvariants(doc, quoteCursor, quoteCursor, false)
         assertOffsetMappingInvariants(doc, 0, 0, false)
         assertOffsetMappingInvariants(doc, 25, 40, false)
     }

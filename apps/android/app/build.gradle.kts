@@ -57,6 +57,11 @@ kotlin {
     }
 }
 
+configurations.matching { it.name.contains("UnitTestRuntimeClasspath") }.configureEach {
+    exclude(group = "androidx.sqlite", module = "sqlite-bundled-android")
+    exclude(group = "androidx.sqlite", module = "sqlite-android")
+}
+
 dependencies {
     implementation(project(":core-model"))
     implementation(project(":core-markdown"))
@@ -95,4 +100,6 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.window.testing)
+    testImplementation(libs.androidx.sqlite.jvm)
+    testImplementation(libs.androidx.sqlite.bundled.jvm)
 }

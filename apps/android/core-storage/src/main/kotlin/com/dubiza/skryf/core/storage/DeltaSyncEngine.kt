@@ -338,7 +338,7 @@ class DeltaSyncEngine(
             localBytes != null &&
             (localRow.dirtyOp != null || (localRow.baseSha256 != null && localSha != localRow.baseSha256))
 
-        if (!isLocalDirty || localBytes == null) {
+        if (!isLocalDirty) {
             val mtime = fileSystem.writeBytesAtomic(path, remote.bytes, remote.mtimeMs)
             fileSystem.cacheVersionSnapshot(remote.sha256, remote.bytes)
             database.upsertFileAndIndex(
@@ -451,9 +451,10 @@ class DeltaSyncEngine(
             val finalByPath = linkedMapOf<String, ChangeRecordDto>()
 
             for (ch in changes) {
-                if (ch.op == "move" && !ch.oldPath.isNullOrBlank()) {
-                    finalByPath.remove(ch.oldPath)
-                    removedPaths.add(ch.oldPath)
+                val oldPath = ch.oldPath
+                if (ch.op == "move" && !oldPath.isNullOrBlank()) {
+                    finalByPath.remove(oldPath)
+                    removedPaths.add(oldPath)
                 }
                 if (ch.op == "delete") {
                     removedPaths.add(ch.path)

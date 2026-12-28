@@ -14,9 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
+import androidx.compose.material.icons.automirrored.outlined.ViewSidebar
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.DriveFileMove
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Search
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Today
 import androidx.compose.material.icons.outlined.VerticalSplit
-import androidx.compose.material.icons.outlined.ViewSidebar
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -193,7 +193,7 @@ fun SkryfAdaptiveApp(
                             )
                         } else if (!isDualPaneCapable && state.compactShowingEditor && state.primaryDetail != null) {
                             IconButton(onClick = { showCompactInspectorSheet = true }) {
-                                Icon(Icons.Outlined.ViewSidebar, contentDescription = "Inspect backlinks")
+                                Icon(Icons.AutoMirrored.Outlined.ViewSidebar, contentDescription = "Inspect backlinks")
                             }
                         }
                         if (state.primaryDetail != null) {
@@ -203,7 +203,7 @@ fun SkryfAdaptiveApp(
                                     showMoveDialog = true
                                 },
                             ) {
-                                Icon(Icons.Outlined.DriveFileMove, contentDescription = "Move/rename note")
+                                Icon(Icons.AutoMirrored.Outlined.DriveFileMove, contentDescription = "Move/rename note")
                             }
                             IconButton(onClick = onDeletePrimaryNote) {
                                 Icon(Icons.Outlined.DeleteOutline, contentDescription = "Delete note")

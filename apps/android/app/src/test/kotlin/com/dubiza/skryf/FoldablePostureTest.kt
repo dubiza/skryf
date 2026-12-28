@@ -16,6 +16,13 @@ private class FakeFoldingFeature(
     override val state: FoldingFeature.State,
 ) : FoldingFeature
 
+private fun makeRect(l: Int, t: Int, r: Int, b: Int): Rect = Rect().apply {
+    left = l
+    top = t
+    right = r
+    bottom = b
+}
+
 class FoldablePostureTest {
 
     @Test
@@ -33,7 +40,7 @@ class FoldablePostureTest {
     @Test
     fun verticalFoldReturnsBookPostureWithHingeBounds() {
         val fold = FakeFoldingFeature(
-            bounds = Rect(900, 0, 924, 1800),
+            bounds = makeRect(900, 0, 924, 1800),
             isSeparating = true,
             occlusionType = FoldingFeature.OcclusionType.FULL,
             orientation = FoldingFeature.Orientation.VERTICAL,
@@ -51,7 +58,7 @@ class FoldablePostureTest {
     @Test
     fun horizontalHalfOpenedFoldReturnsTabletopPosture() {
         val fold = FakeFoldingFeature(
-            bounds = Rect(0, 900, 1800, 920),
+            bounds = makeRect(0, 900, 1800, 920),
             isSeparating = true,
             occlusionType = FoldingFeature.OcclusionType.NONE,
             orientation = FoldingFeature.Orientation.HORIZONTAL,
@@ -65,7 +72,7 @@ class FoldablePostureTest {
     @Test
     fun horizontalFlatFoldFallsBackToExpandedLandscape() {
         val fold = FakeFoldingFeature(
-            bounds = Rect(0, 900, 1800, 900),
+            bounds = makeRect(0, 900, 1800, 900),
             isSeparating = false,
             occlusionType = FoldingFeature.OcclusionType.NONE,
             orientation = FoldingFeature.Orientation.HORIZONTAL,

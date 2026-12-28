@@ -2,21 +2,25 @@ name: CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main]
   pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   typescript:
     name: TypeScript & Worker (Turborepo)
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Checkout repository (Git SHA-256 supported on ubuntu-24.04)
         uses: actions/checkout@v4
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 12.21.0
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -24,15 +28,26 @@ jobs:
           node-version: "22"
           cache: "pnpm"
 
-      - name: Install workspace dependencies
-        run: pnpm install --no-frozen-lockfile
+      - name: Ensure pnpm executable wrapper for Turborepo
+        run: |
+          PNPM_PATH="$(command -v pnpm)"
+          if file "$PNPM_PATH" | grep -q "ASCII text" && ! head -c 2 "$PNPM_PATH" | grep -q "#!"; then
+            mkdir -p "$RUNNER_TEMP/pnpm-bin"
+            printf '#!/usr/bin/env sh\nexec sh "%s" "$@"\n' "$PNPM_PATH" > "$RUNNER_TEMP/pnpm-bin/pnpm"
+            chmod +x "$RUNNER_TEMP/pnpm-bin/pnpm"
+            echo "$RUNNER_TEMP/pnpm-bin" >> "$GITHUB_PATH"
+          fi
 
-      - name: Typecheck, test, and dry-run build JS/TS workspaces
-        run: pnpm turbo run typecheck test build --filter=!@skryf/android
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck, lint, test, and dry-run build JS/TS workspaces
+        run: pnpm turbo run typecheck lint test build --filter=!@skryf/android
 
   android:
     name: Android Kotlin (Foldable App & Core Modules)
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -45,6 +60,9 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4

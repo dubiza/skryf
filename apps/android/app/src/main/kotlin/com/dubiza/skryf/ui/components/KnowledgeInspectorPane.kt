@@ -12,8 +12,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AddLink
-import androidx.compose.material.icons.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.VerticalSplit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -185,7 +185,7 @@ fun KnowledgeInspectorPane(
                 )
                 if (canSplitBeside && link.targetPath != null) {
                     IconButton(onClick = { onOpenBeside(link.targetPath!!) }, modifier = Modifier.size(28.dp)) {
-                        Icon(Icons.Outlined.OpenInNew, contentDescription = "Open beside", modifier = Modifier.size(16.dp))
+                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = "Open beside", modifier = Modifier.size(16.dp))
                     }
                 }
             }

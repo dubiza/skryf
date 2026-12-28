@@ -112,6 +112,8 @@ class SkryfWorkspaceViewModel(
     private var primarySaveJob: Job? = null
     private var secondarySaveJob: Job? = null
     private var searchJob: Job? = null
+    private var primaryLoadGeneration = 0
+    private var secondaryLoadGeneration = 0
 
     init {
         viewModelScope.launch {
@@ -119,14 +121,28 @@ class SkryfWorkspaceViewModel(
             refreshAuthAndSyncState()
             refreshVaultLists()
 
-            val restoredPath = _uiState.value.primaryNotePath
-            if (restoredPath != null) {
-                loadPrimaryNote(restoredPath, preserveDraft = _uiState.value.primaryDraftText.isNotEmpty())
-            } else {
-                _uiState.value.notes.firstOrNull()?.path?.let { loadPrimaryNote(it) }
+            if (primaryLoadGeneration == 0) {
+                val restoredPath = _uiState.value.primaryNotePath
+                if (restoredPath != null) {
+                    loadPrimaryNote(
+                        restoredPath,
+                        preserveDraft = _uiState.value.primaryDraftText.isNotEmpty(),
+                        expectedGeneration = 0,
+                    )
+                } else {
+                    _uiState.value.notes.firstOrNull()?.path?.let {
+                        loadPrimaryNote(it, expectedGeneration = 0)
+                    }
+                }
             }
-            _uiState.value.secondarySplitNotePath?.let {
-                loadSecondaryNote(it, preserveDraft = _uiState.value.secondaryDraftText.isNotEmpty())
+            if (secondaryLoadGeneration == 0) {
+                _uiState.value.secondarySplitNotePath?.let {
+                    loadSecondaryNote(
+                        it,
+                        preserveDraft = _uiState.value.secondaryDraftText.isNotEmpty(),
+                        expectedGeneration = 0,
+                    )
+                }
             }
         }
 
@@ -172,31 +188,45 @@ class SkryfWorkspaceViewModel(
     }
 
     fun openPrimaryNote(pathOrTarget: String, navigateToEditorOnCompact: Boolean = true) {
+        val gen = ++primaryLoadGeneration
         viewModelScope.launch {
             val resolved = repository.resolveNotePath(pathOrTarget) ?: run {
                 val sanitized = if (pathOrTarget.lowercase().endsWith(".md")) pathOrTarget else "$pathOrTarget.md"
                 repository.writeNote(sanitized, "# ${pathOrTarget.substringAfterLast('/').removeSuffix(".md")}\n\n").path
             }
-            loadPrimaryNote(resolved, preserveDraft = false)
-            _uiState.update { it.copy(compactShowingEditor = navigateToEditorOnCompact) }
+            if (gen != primaryLoadGeneration) return@launch
+            loadPrimaryNote(resolved, preserveDraft = false, expectedGeneration = gen)
+            if (gen == primaryLoadGeneration) {
+                _uiState.update { it.copy(compactShowingEditor = navigateToEditorOnCompact) }
+            }
         }
     }
 
     fun openNoteBeside(pathOrTarget: String) {
+        val gen = ++secondaryLoadGeneration
         viewModelScope.launch {
             val resolved = repository.resolveNotePath(pathOrTarget) ?: run {
                 val sanitized = if (pathOrTarget.lowercase().endsWith(".md")) pathOrTarget else "$pathOrTarget.md"
                 repository.writeNote(sanitized, "# ${pathOrTarget.substringAfterLast('/').removeSuffix(".md")}\n\n").path
             }
-            loadSecondaryNote(resolved, preserveDraft = false)
-            savedStateHandle[KEY_DUAL_PANE_MODE] = DualPaneMode.SPLIT_NOTES.name
-            _uiState.update { it.copy(dualPaneMode = DualPaneMode.SPLIT_NOTES) }
+            if (gen != secondaryLoadGeneration) return@launch
+            loadSecondaryNote(resolved, preserveDraft = false, expectedGeneration = gen)
+            if (gen == secondaryLoadGeneration) {
+                savedStateHandle[KEY_DUAL_PANE_MODE] = DualPaneMode.SPLIT_NOTES.name
+                _uiState.update { it.copy(dualPaneMode = DualPaneMode.SPLIT_NOTES) }
+            }
         }
     }
 
-    private suspend fun loadPrimaryNote(path: String, preserveDraft: Boolean = false) {
+    private suspend fun loadPrimaryNote(
+        path: String,
+        preserveDraft: Boolean = false,
+        expectedGeneration: Int? = null,
+    ) {
+        val targetGen = expectedGeneration ?: ++primaryLoadGeneration
         val detail = repository.getNoteDetail(path) ?: return
         val graph = repository.getLocalGraph(detail.path, maxDepth = 1)
+        if (targetGen != primaryLoadGeneration) return
         val draft = if (preserveDraft) _uiState.value.primaryDraftText else detail.content
         val sel = if (preserveDraft) _uiState.value.primarySelection else TextRange(0)
 
@@ -217,8 +247,14 @@ class SkryfWorkspaceViewModel(
         }
     }
 
-    private suspend fun loadSecondaryNote(path: String, preserveDraft: Boolean = false) {
+    private suspend fun loadSecondaryNote(
+        path: String,
+        preserveDraft: Boolean = false,
+        expectedGeneration: Int? = null,
+    ) {
+        val targetGen = expectedGeneration ?: ++secondaryLoadGeneration
         val detail = repository.getNoteDetail(path) ?: return
+        if (targetGen != secondaryLoadGeneration) return
         val draft = if (preserveDraft) _uiState.value.secondaryDraftText else detail.content
         val sel = if (preserveDraft) _uiState.value.secondarySelection else TextRange(0)
 

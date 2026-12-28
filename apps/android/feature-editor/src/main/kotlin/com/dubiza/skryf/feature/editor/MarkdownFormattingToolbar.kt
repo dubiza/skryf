@@ -50,8 +50,8 @@ fun MarkdownFormattingToolbar(
     onOutdent: () -> Unit,
     onUndo: () -> Unit,
     onRedo: () -> Unit,
-    onVoiceCapture: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onVoiceCapture: (() -> Unit)? = null,
 ) {
     Surface(
         tonalElevation = 3.dp,

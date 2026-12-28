@@ -47,8 +47,8 @@ fun SkryfNoteEditor(
     onModeChange: (EditorMode) -> Unit,
     onWikiLinkClick: (String) -> Unit,
     onTagClick: (String) -> Unit,
-    onVoiceCapture: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    onVoiceCapture: (() -> Unit)? = null,
 ) {
     val palette = LivePreviewPalette(
         text = MaterialTheme.colorScheme.onSurface,

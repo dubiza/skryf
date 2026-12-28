@@ -3,11 +3,13 @@ package com.dubiza.skryf.ui.adaptive
 import android.app.Activity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.IntRect
 import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
+import kotlinx.coroutines.flow.map
 
 /**
  * High-level posture classification driving Skryf's hinge-aware foldable layouts.
@@ -66,16 +68,13 @@ fun classifyDevicePosture(
 @Composable
 fun rememberDevicePosture(activity: Activity): State<DevicePosture> {
     val widthDp = LocalConfiguration.current.screenWidthDp
-    return produceState(
-        initialValue = classifyDevicePosture(widthDp, null),
-        key1 = activity,
-        key2 = widthDp,
-    ) {
+    val postureFlow = remember(activity, widthDp) {
         WindowInfoTracker.getOrCreate(activity)
             .windowLayoutInfo(activity)
-            .collect { layoutInfo ->
+            .map { layoutInfo ->
                 val fold = layoutInfo.displayFeatures.filterIsInstance<FoldingFeature>().firstOrNull()
-                value = classifyDevicePosture(widthDp, fold)
+                classifyDevicePosture(widthDp, fold)
             }
     }
+    return postureFlow.collectAsState(initial = classifyDevicePosture(widthDp, null))
 }

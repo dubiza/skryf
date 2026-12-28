@@ -56,13 +56,15 @@ class OAuth2PkceManager(
             AuthMode.OFFLINE_ONLY -> null
             AuthMode.PERSONAL_ACCESS_TOKEN -> session.accessToken
             AuthMode.OAUTH2_PKCE -> {
-                val expiresSoon = session.expiresAtEpochMs != null && nowMs() >= session.expiresAtEpochMs - 60_000L
+                val expiresAt = session.expiresAtEpochMs
+                val expiresSoon = expiresAt != null && nowMs() >= expiresAt - 60_000L
                 if (!forceRefresh && !expiresSoon && !session.accessToken.isNullOrBlank()) {
                     session.accessToken
                 } else {
                     refreshMutex.withLock {
                         val latest = sessionStore.loadSession() ?: return@withLock null
-                        val stillExpiring = latest.expiresAtEpochMs != null && nowMs() >= latest.expiresAtEpochMs - 60_000L
+                        val latestExpiresAt = latest.expiresAtEpochMs
+                        val stillExpiring = latestExpiresAt != null && nowMs() >= latestExpiresAt - 60_000L
                         if (!forceRefresh && !stillExpiring && !latest.accessToken.isNullOrBlank()) {
                             return@withLock latest.accessToken
                         }
@@ -204,9 +206,10 @@ class OAuth2PkceManager(
         registeredClientCache[origin]?.let { return it }
 
         val existing = sessionStore.loadSession()
-        if (existing != null && existing.serverUrl.trimEnd('/') == origin && !existing.clientId.isNullOrBlank()) {
-            registeredClientCache[origin] = existing.clientId
-            return existing.clientId
+        val cachedClientId = existing?.clientId
+        if (existing != null && existing.serverUrl.trimEnd('/') == origin && !cachedClientId.isNullOrBlank()) {
+            registeredClientCache[origin] = cachedClientId
+            return cachedClientId
         }
 
         val registrationEndpoint = metadata.registrationEndpoint

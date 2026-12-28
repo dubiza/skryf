@@ -49,6 +49,8 @@ class WorkspaceViewModelContinuityTest {
 
     @Test
     fun savedStateHandlePreservesDraftCursorAndSplitPaneAcrossRecreate() = runTest {
+        repo.seedStarterNotesIfEmpty()
+
         val store = InMemoryCredentialStore()
         val http = OkHttpClient()
         val oauth = OAuth2PkceManager(http, store)
@@ -56,17 +58,36 @@ class WorkspaceViewModelContinuityTest {
         val savedState = SavedStateHandle()
 
         val vm1 = SkryfWorkspaceViewModel(savedState, repo, store, oauth, api, syncEngine = null)
-        advanceUntilIdle()
+        // Let Dispatchers.IO init finish before mutating state
+        for (i in 0 until 50) {
+            testScheduler.advanceUntilIdle()
+            if (vm1.uiState.value.notes.isNotEmpty() && vm1.uiState.value.primaryDetail != null) break
+            Thread.sleep(20)
+        }
 
         vm1.openPrimaryNote("Welcome to Skryf.md")
-        advanceUntilIdle()
+        for (i in 0 until 50) {
+            testScheduler.advanceUntilIdle()
+            if (vm1.uiState.value.primaryDetail?.path == "Welcome to Skryf.md") break
+            Thread.sleep(20)
+        }
         vm1.updatePrimaryDraft("# Draft in progress\nUnfolded mid-sentence!", TextRange(19))
         vm1.openNoteBeside("Guides/Knowledge Graph.md")
-        advanceUntilIdle()
+        for (i in 0 until 50) {
+            testScheduler.advanceUntilIdle()
+            if (vm1.uiState.value.secondaryDetail?.path == "Guides/Knowledge Graph.md" &&
+                vm1.uiState.value.dualPaneMode == DualPaneMode.SPLIT_NOTES
+            ) break
+            Thread.sleep(20)
+        }
 
         // Recreate ViewModel with same SavedStateHandle (simulating process/posture continuity)
         val vm2 = SkryfWorkspaceViewModel(savedState, repo, store, oauth, api, syncEngine = null)
-        advanceUntilIdle()
+        for (i in 0 until 50) {
+            testScheduler.advanceUntilIdle()
+            if (vm2.uiState.value.primaryDetail != null && vm2.uiState.value.secondaryDetail != null) break
+            Thread.sleep(20)
+        }
 
         assertEquals("Welcome to Skryf.md", vm2.uiState.value.primaryNotePath)
         assertEquals("# Draft in progress\nUnfolded mid-sentence!", vm2.uiState.value.primaryDraftText)

@@ -22,7 +22,6 @@ import kotlinx.coroutines.withContext
 import java.nio.charset.StandardCharsets
 import java.time.Instant
 import java.time.LocalDate
-import java.time.LocalTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -231,7 +230,7 @@ class VaultRepository(
     ): NoteDetail = withContext(Dispatchers.IO) {
         val nowInstant = Instant.ofEpochMilli(nowMs())
         val date = nowInstant.atZone(zoneId).toLocalDate()
-        val timeStr = LocalTime.ofInstant(nowInstant, zoneId).format(DateTimeFormatter.ofPattern("HH:mm"))
+        val timeStr = nowInstant.atZone(zoneId).toLocalTime().format(DateTimeFormatter.ofPattern("HH:mm"))
         val path = dailyNotePath(date)
         val current = fileSystem.readText(path) ?: run {
             val dateStr = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
@@ -292,7 +291,8 @@ class VaultRepository(
             val escaped = Regex.escape(targetTitle)
             // Replace first unlinked occurrence outside wikilinks
             val regex = Regex("(?<!\\[\\[)\\b($escaped)\\b(?!\\]\\])", RegexOption.IGNORE_CASE)
-            val updated = regex.replaceFirst(content) { m -> "[[${m.groupValues[1]}]]" }
+            val match = regex.find(content) ?: return@withContext getNoteDetail(sourcePath)
+            val updated = content.replaceRange(match.range, "[[${match.groupValues[1]}]]")
             if (updated == content) return@withContext getNoteDetail(sourcePath)
             writeNote(sourcePath, updated, markDirty = true)
         }
