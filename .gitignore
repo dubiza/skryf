@@ -1,5 +1,6 @@
 node_modules/
 .wrangler/
+.turbo/
 .dev.vars
 .env
 .env.*
@@ -10,3 +11,14 @@ coverage/
 *.log
 .DS_Store
 .skryf-sync.json
+
+# Android / Gradle
+apps/android/.gradle/
+apps/android/**/build/
+apps/android/local.properties
+apps/android/.idea/
+*.iml
+*.keystore
+*.jks
+*.apk
+*.aab

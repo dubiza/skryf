@@ -1,0 +1,11 @@
+{
+  "name": "@skryf/tsconfig",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    "./base.json": "./base.json",
+    "./cloudflare-worker.json": "./cloudflare-worker.json",
+    "./node.json": "./node.json"
+  }
+}
