@@ -1,0 +1,22 @@
+# Skryf local development secrets (.dev.vars is gitignored).
+# Copy this file to .dev.vars for local wrangler dev.
+# In production, set these via: npx wrangler secret put <NAME>
+
+# Canonical public URL of your deployed Worker (optional locally; defaults to request origin).
+# Example: https://skryf.yourdomain.com
+# PUBLIC_URL=http://localhost:8787
+
+# Strong random passphrase for approving OAuth clients via the consent page.
+# Generate with: openssl rand -base64 32
+OWNER_SECRET=replace-me-with-a-long-random-owner-secret
+
+# 32+ character signing secret for remembered OAuth consent cookies (optional).
+# Generate with: openssl rand -base64 32
+CONSENT_SECRET=replace-me-with-a-32-plus-char-consent-secret
+
+# Optional GitHub OAuth sign-in for the /authorize consent screen.
+# When all three are set, "Approve & Sign in with GitHub" appears alongside/instead of OWNER_SECRET.
+# GITHUB_CLIENT_ID=replace-me-github-oauth-client-id
+# GITHUB_CLIENT_SECRET=replace-me-github-oauth-client-secret
+# Comma-separated GitHub usernames allowed to authorize this vault.
+# ALLOWED_GITHUB_USERS=dubiza

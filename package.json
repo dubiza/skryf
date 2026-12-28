@@ -1,0 +1,35 @@
+{
+  "name": "skryf",
+  "version": "0.1.0",
+  "type": "module",
+  "private": false,
+  "license": "MIT",
+  "description": "Cloudflare-native Markdown vault sync engine, knowledge graph, and Remote MCP server (Obsidian-compatible)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sync": "tsx scripts/skryf-sync.ts",
+    "db:migrate:local": "wrangler d1 migrations apply skryf-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply skryf-db --remote"
+  },
+  "dependencies": {
+    "@cloudflare/workers-oauth-provider": "^1.5.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "agents": "^0.38.1",
+    "hono": "^5.0.6",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.2",
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "skryf",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // global_fetch_strictly_public is required by @cloudflare/workers-oauth-provider
+  // when Client ID Metadata Documents (CIMD) are enabled.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true
+  },
+  // Replace placeholder IDs below after running:
+  //   npx wrangler d1 create skryf-db
+  //   npx wrangler r2 bucket create skryf-vault
+  //   npx wrangler kv namespace create OAUTH_KV
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "skryf-db",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "VAULT_BUCKET",
+      "bucket_name": "skryf-vault"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "OAUTH_KV",
+      "id": "00000000000000000000000000000000"
+    }
+  ]
+  // Optional asynchronous semantic search (Workers AI + Vectorize).
+  // Uncomment after creating the index:
+  //   npx wrangler vectorize create skryf-notes --dimensions=768 --metric=cosine
+  // Do NOT set "remote": false on ai/vectorize bindings; Wrangler rejects it.
+  //
+  // "ai": {
+  //   "binding": "AI"
+  // },
+  // "vectorize": [
+  //   {
+  //     "binding": "VECTORIZE",
+  //     "index_name": "skryf-notes"
+  //   }
+  // ],
+  //
+  // Optional Cloudflare Queue for high-volume bulk imports:
+  //   npx wrangler queues create skryf-embeddings
+  //
+  // "queues": {
+  //   "producers": [
+  //     {
+  //       "binding": "EMBEDDING_QUEUE",
+  //       "queue": "skryf-embeddings"
+  //     }
+  //   ],
+  //   "consumers": [
+  //     {
+  //       "queue": "skryf-embeddings",
+  //       "max_batch_size": 10,
+  //       "max_batch_timeout": 5
+  //     }
+  //   ]
+  // }
+}
