@@ -1,0 +1,23 @@
+{
+  "name": "@skryf/sync-cli",
+  "version": "0.2.0",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "description": "Headless local Obsidian vault folder two-way sync CLI for Skryf",
+  "scripts": {
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "sync": "tsx src/skryf-sync.ts"
+  },
+  "dependencies": {
+    "@skryf/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@skryf/tsconfig": "workspace:*",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

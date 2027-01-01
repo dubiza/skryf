@@ -1,0 +1,157 @@
+{
+  "parseCases": [
+    {
+      "name": "obsidian full syntax while ignoring code and escapes",
+      "path": "Docs/Architecture.md",
+      "content": "---\ntitle: Architecture Overview\ntags:\n  - project/skryf\n  - Sync\naliases:\n  - Skryf Arch\n---\n\n# Architecture Overview\n\nSee [[Projects/Sync Engine#Delta Feed|the sync feed]] and [[Daily/2026-12-27]].\nAlso embed ![[Attachments/diagram.png]] and jump to [[#Details]].\nInline code `[[FakeLink]] #faketag` and escaped \\[[NotALink]] should be ignored.\nNumeric #123 and URL https://example.com/page#anchor are not tags.\nReal inline tag: #notes/obsidian and #architecture.\n\n```md\n[[CodeBlockLink]]\n#codeblocktag\n- [ ] Fake task in code\n```\n\n## Details\n\n- [x] Design R2 layout\n- [ ] Build Wear OS companion\n",
+      "expected": {
+        "title": "Architecture Overview",
+        "basename": "Architecture",
+        "aliases": ["Skryf Arch"],
+        "tagsSorted": ["architecture", "notes/obsidian", "project/skryf", "sync"],
+        "headings": ["1:Architecture Overview", "2:Details"],
+        "tasks": [
+          { "text": "Design R2 layout", "completed": true, "lineNumber": 26 },
+          { "text": "Build Wear OS companion", "completed": false, "lineNumber": 27 }
+        ],
+        "links": [
+          { "target": "Projects/Sync Engine", "heading": "Delta Feed", "alias": "the sync feed", "embed": false },
+          { "target": "Daily/2026-12-27", "heading": null, "alias": null, "embed": false },
+          { "target": "Attachments/diagram.png", "heading": null, "alias": null, "embed": true },
+          { "target": "", "heading": "Details", "alias": null, "embed": false }
+        ]
+      }
+    },
+    {
+      "name": "malformed yaml falls back gracefully without losing body",
+      "path": "Notes/BrokenYaml.md",
+      "content": "---\ntitle: [unclosed\n---\n\n# Fallback Heading\n\nBody links to [[Target]] and #ok.\n",
+      "expected": {
+        "title": "Fallback Heading",
+        "basename": "BrokenYaml",
+        "aliases": [],
+        "tagsSorted": ["ok"],
+        "headings": ["1:Fallback Heading"],
+        "tasks": [],
+        "links": [
+          { "target": "Target", "heading": null, "alias": null, "embed": false }
+        ]
+      }
+    }
+  ],
+  "resolveCases": [
+    {
+      "name": "obsidian precedence resolution",
+      "knownPaths": [
+        "Notes/Alpha.md",
+        "Archive/Alpha.md",
+        "Projects/Roadmap.md",
+        "Attachments/shot.png"
+      ],
+      "queries": [
+        { "targetRaw": "", "sourcePath": "Projects/Roadmap.md", "expected": "Projects/Roadmap.md" },
+        { "targetRaw": "projects/roadmap", "sourcePath": "Notes/Alpha.md", "expected": "Projects/Roadmap.md" },
+        { "targetRaw": "Alpha", "sourcePath": "Archive/Sub/Item.md", "expected": "Archive/Alpha.md" },
+        { "targetRaw": "Alpha", "sourcePath": "Notes/Beta.md", "expected": "Notes/Alpha.md" },
+        { "targetRaw": "shot.png", "sourcePath": "Notes/Beta.md", "expected": "Attachments/shot.png" },
+        { "targetRaw": "Missing Note", "sourcePath": "Notes/Beta.md", "expected": null }
+      ]
+    }
+  ],
+  "rewriteCases": [
+    {
+      "name": "rename rewrites wikilinks and embeds while ignoring code",
+      "content": "Check [[Alpha]], [[Alpha#Plan|the plan]], [[Projects/Alpha#Spec]], and ![[Alpha]].\nIgnore `[[Alpha]]`.\n```\n[[Alpha]]\n```\n",
+      "oldPath": "Projects/Alpha.md",
+      "newPath": "Projects/Alpha v2.md",
+      "expectedRewrittenCount": 4,
+      "mustContain": [
+        "[[Alpha v2]]",
+        "[[Alpha v2#Plan|the plan]]",
+        "[[Projects/Alpha v2#Spec]]",
+        "![[Alpha v2]]",
+        "`[[Alpha]]`",
+        "```\n[[Alpha]]\n```"
+      ]
+    },
+    {
+      "name": "folder move preserves basename-only wikilinks",
+      "content": "See [[Alpha]] and [[Inbox/Alpha|alias]].\n",
+      "oldPath": "Inbox/Alpha.md",
+      "newPath": "Projects/Alpha.md",
+      "expectedRewrittenCount": 1,
+      "mustContain": [
+        "[[Alpha]]",
+        "[[Projects/Alpha|alias]]"
+      ]
+    }
+  ],
+  "frontmatterPatchCases": [
+    {
+      "name": "update add and delete frontmatter keys preserving body byte-for-byte",
+      "content": "---\nstatus: draft\ntags:\n  - a\n---\n\n# Note\n\nExact   body\nlines.\n",
+      "patch": { "status": "active", "owner": "dubiza", "tags": null },
+      "mustContain": ["status: active", "owner: dubiza"],
+      "mustNotContain": ["tags:"],
+      "expectedBodySuffix": "\n# Note\n\nExact   body\nlines.\n"
+    }
+  ],
+  "appendSectionCases": [
+    {
+      "name": "append under existing heading",
+      "content": "# Daily\n\n## Tasks\n- [ ] Existing\n\n## Notes\nHello\n",
+      "text": "- [ ] From watch",
+      "heading": "Tasks",
+      "mustContain": ["- [ ] Existing\n- [ ] From watch\n\n## Notes"]
+    },
+    {
+      "name": "create missing heading at end",
+      "content": "# Daily\n\n## Tasks\n- [ ] Existing\n\n## Notes\nHello\n",
+      "text": "- Voice memo",
+      "heading": "Voice Notes",
+      "mustContain": ["## Voice Notes\n\n- Voice memo"]
+    },
+    {
+      "name": "append to EOF when no heading provided",
+      "content": "# Note\nLine 1\n",
+      "text": "Line 2",
+      "heading": null,
+      "mustContain": ["# Note\nLine 1\nLine 2\n"]
+    }
+  ],
+  "mergeCases": [
+    {
+      "name": "non-overlapping edits auto-merge cleanly",
+      "base": "# Daily\n\n## Top\nline 1\n\n## Bottom\nline 2\n",
+      "ours": "# Daily\n\n## Top\nline 1 edited on laptop\n\n## Bottom\nline 2\n",
+      "theirs": "# Daily\n\n## Top\nline 1\n\n## Bottom\nline 2\n- Added from watch\n",
+      "expectedClean": true,
+      "expectedConflictCount": 0,
+      "mustContain": ["line 1 edited on laptop", "- Added from watch"]
+    },
+    {
+      "name": "identical edits converge cleanly",
+      "base": "# Note\noriginal\n",
+      "ours": "# Note\nupdated\n",
+      "theirs": "# Note\nupdated\n",
+      "expectedClean": true,
+      "expectedConflictCount": 0,
+      "mustContain": ["# Note\nupdated\n"]
+    },
+    {
+      "name": "overlapping edits emit conflict markers",
+      "base": "# Note\nshared line\n",
+      "ours": "# Note\ndesktop version\n",
+      "theirs": "# Note\nphone version\n",
+      "expectedClean": false,
+      "expectedConflictCount": 1,
+      "mustContain": ["<<<<<<< local", "desktop version", "=======", "phone version", ">>>>>>> remote"]
+    }
+  ],
+  "ftsSanitizeCases": [
+    { "query": "hello world", "expected": "\"hello\" \"world\"*" },
+    { "query": "[[Alpha]] -draft OR test", "expected": "\"Alpha\" \"draft\" \"OR\" \"test\"*" },
+    { "query": "a b", "expected": "\"a\" \"b\"" },
+    { "query": "!!!", "expected": null }
+  ]
+}
